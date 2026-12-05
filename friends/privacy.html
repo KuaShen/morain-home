@@ -8,15 +8,6 @@
 <meta name="robots" content="index, follow">
 <meta name="theme-color" content="#f5efe4">
 <link rel="canonical" href="https://morain.xin/friends/privacy.html">
-<link rel="alternate" hreflang="zh-Hans" href="https://morain.xin/friends/privacy.html?lang=zh-Hans">
-<link rel="alternate" hreflang="zh-Hant" href="https://morain.xin/friends/privacy.html?lang=zh-Hant">
-<link rel="alternate" hreflang="en" href="https://morain.xin/friends/privacy.html?lang=en">
-<link rel="alternate" hreflang="ja" href="https://morain.xin/friends/privacy.html?lang=ja">
-<link rel="alternate" hreflang="ko" href="https://morain.xin/friends/privacy.html?lang=ko">
-<link rel="alternate" hreflang="es" href="https://morain.xin/friends/privacy.html?lang=es">
-<link rel="alternate" hreflang="fr" href="https://morain.xin/friends/privacy.html?lang=fr">
-<link rel="alternate" hreflang="de" href="https://morain.xin/friends/privacy.html?lang=de">
-<link rel="alternate" hreflang="x-default" href="https://morain.xin/friends/privacy.html">
 <link rel="icon" type="image/png" sizes="64x64" href="/assets/morain-favicon.png">
 <link rel="apple-touch-icon" href="/assets/morain-logo.png">
 <meta property="og:type" content="website">
@@ -100,10 +91,6 @@ a:focus-visible,button:focus-visible,select:focus-visible{outline:2px solid var(
 .header-actions{margin-left:auto;display:flex;align-items:center;gap:12px;min-width:0}
 .home-link{font-size:12.5px;color:var(--soft);text-decoration:none;white-space:nowrap}
 .home-link:hover{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
-.lang-field{position:relative;display:inline-flex;align-items:center;height:38px;padding:0 12px;border:1px solid var(--line-strong);border-radius:999px;background:var(--card);flex:none}
-.lang-field .globe{width:14px;height:14px;color:var(--soft);flex:none;margin-right:7px}
-.lang-field select{appearance:none;-webkit-appearance:none;border:0;background:transparent;color:var(--ink);font:600 12.5px/1 var(--sans);padding:0 15px 0 0;max-width:150px;cursor:pointer;outline:none}
-.lang-field .chev{position:absolute;right:11px;width:9px;height:9px;color:var(--faint);pointer-events:none}
 
 main{max-width:900px;margin:0 auto;padding:0 24px}
 .hero{padding:64px 0 8px}
@@ -142,8 +129,6 @@ main{max-width:900px;margin:0 auto;padding:0 24px}
   .header-inner{padding:11px 16px;gap:12px}
   .home-link{display:none}
   .brand-copy strong{max-width:120px}
-  .lang-field{height:36px;padding:0 11px}
-  .lang-field select{max-width:120px;font-size:12px}
   main{padding:0 16px}
   .hero{padding:42px 0 4px}
   .hero h1{font-size:clamp(32px,9vw,44px)}
@@ -188,21 +173,6 @@ main{max-width:900px;margin:0 auto;padding:0 24px}
     </a>
     <div class="header-actions">
       <a class="home-link" id="home-link" href="https://morain.xin/">Back to Morain</a>
-      <label class="lang-field">
-        <svg class="globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.4 2.5 3.6 5.5 3.6 9S14.4 18.5 12 21c-2.4-2.5-3.6-5.5-3.6-9S9.6 5.5 12 3Z"/></svg>
-        <span class="sr-only" id="lang-label">Language</span>
-        <select id="lang-select" aria-labelledby="lang-label">
-<option value="zh-Hans">简体中文</option>
-<option value="zh-Hant">繁體中文</option>
-<option value="en" selected>English</option>
-<option value="ja">日本語</option>
-<option value="ko">한국어</option>
-<option value="es">Español</option>
-<option value="fr">Français</option>
-<option value="de">Deutsch</option>
-        </select>
-        <svg class="chev" viewBox="0 0 10 6" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="m1 1 4 4 4-4"/></svg>
-      </label>
     </div>
   </div>
 </header>
@@ -308,13 +278,11 @@ main{max-width:900px;margin:0 auto;padding:0 24px}
   var data = JSON.parse(document.getElementById('policy-data').textContent);
   var byCode = {};
   data.languages.forEach(function (item) { byCode[item.code] = item; });
-  var select = document.getElementById('lang-select');
   var metaDescription = document.getElementById('meta-description');
   var ogTitle = document.getElementById('og-title');
   var ogDescription = document.getElementById('og-description');
   var policy = document.getElementById('policy');
   var toc = document.getElementById('toc');
-  var reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   function escapeHTML(value) {
     return String(value).replace(/[&<>"']/g, function (character) {
@@ -337,13 +305,7 @@ main{max-width:900px;margin:0 auto;padding:0 24px}
     return null;
   }
 
-  function initialCode() {
-    var query = new URLSearchParams(window.location.search).get('lang');
-    if (query && byCode[query]) return query;
-    try {
-      var saved = window.localStorage.getItem('friends-privacy-language');
-      if (saved && byCode[saved]) return saved;
-    } catch (error) { /* private mode */ }
+  function systemLanguage() {
     var candidates = (navigator.languages && navigator.languages.length)
       ? navigator.languages
       : [navigator.language || 'en'];
@@ -354,7 +316,7 @@ main{max-width:900px;margin:0 auto;padding:0 24px}
     return 'en';
   }
 
-  var code = initialCode();
+  var code = systemLanguage();
 
   function sectionsHTML(document) {
     return document.sections.map(function (section, index) {
@@ -383,7 +345,6 @@ main{max-width:900px;margin:0 auto;padding:0 24px}
     document.getElementById('brand-name').textContent = chrome.appName;
     document.getElementById('skip-link').textContent = chrome.skip;
     document.getElementById('home-link').textContent = chrome.home;
-    document.getElementById('lang-label').textContent = documentData.languageLabel;
     document.getElementById('contents-label').textContent = chrome.contents;
     document.getElementById('contact-label').textContent = chrome.contact;
     document.getElementById('print-btn').textContent = chrome.print;
@@ -393,29 +354,12 @@ main{max-width:900px;margin:0 auto;padding:0 24px}
     document.getElementById('version-text').textContent = chrome.version;
     document.getElementById('intro-text').textContent = documentData.intro;
     document.getElementById('closing-note').textContent = documentData.footer;
-    select.value = documentData.code;
-    select.setAttribute('aria-label', documentData.languageLabel);
     toc.setAttribute('aria-label', chrome.contents);
     toc.innerHTML = documentData.sections.map(function (section, index) {
       return '<a href="#s' + (index + 1) + '">' + escapeHTML(section.heading) + '</a>';
     }).join('');
     policy.innerHTML = sectionsHTML(documentData);
   }
-
-  select.addEventListener('change', function () {
-    if (!byCode[select.value]) return;
-    code = select.value;
-    try { window.localStorage.setItem('friends-privacy-language', code); } catch (error) { /* private mode */ }
-    render();
-    var url = new URL(window.location.href);
-    url.searchParams.set('lang', code);
-    window.history.replaceState(null, '', url.pathname + url.search + url.hash);
-    if (!reducedMotion) {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    } else {
-      window.scrollTo(0, 0);
-    }
-  });
 
   document.getElementById('print-btn').addEventListener('click', function () {
     window.print();
